@@ -3,6 +3,7 @@ use axum::{Json, Router, extract::State, routing::get};
 use serde::Serialize;
 use sqlx::postgres::PgPoolOptions;
 use sqlx::{Pool, Postgres};
+use std::env;
 
 #[derive(Serialize, sqlx::FromRow)]
 struct User {
@@ -42,7 +43,7 @@ async fn get_users(State(pool): State<Pool<Postgres>>) -> Result<Json<Vec<User>>
     )
     .fetch_all(&pool)
     .await
-    .map_err(|e| e.to_string())?;
+    .map_err(|e:sqlx::Error| e.to_string())?;
 
     Ok(Json(users))
 }

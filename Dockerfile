@@ -2,6 +2,8 @@ FROM rust:1.94.1-slim-bookworm AS builder
 WORKDIR /app
 COPY . .
 
+ENV SQLX_OFFLINE=true
+
 RUN cargo build --release
 
 FROM debian:bookworm-slim

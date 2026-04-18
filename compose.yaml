@@ -1,0 +1,34 @@
+services:
+  # 1. アプリケーションサーバー
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      # コンテナ間通信なので、ホスト名はサービス名の「db」を指定します
+      - DATABASE_URL=postgres://user:password@db:5432/rust-web-app
+    depends_on:
+      db:
+        condition: service_healthy # DBの準備ができるまで待機
+
+  # 2. データベース
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=rust-web-app
+    ports:
+      - "5432:5432" # ホストPCからGUIツールなどで繋ぎたい場合に開放
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d rust-web-app"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
